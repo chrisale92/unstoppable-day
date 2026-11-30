@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unstoppable Day</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unstoppable">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#141416,#f2f2f0);
+--mute:light-dark(#5d5f66,#a3a5ab);--line:light-dark(#e6e6e8,#26282c);
+--card:light-dark(#f5f5f6,#17191c);--red:light-dark(#b8121c,#ff3b3b);--onred:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+h1,h2,.time,.tab{font-family:Oswald,Impact,sans-serif}
+h1{font-size:40px;line-height:1.05;margin:0;letter-spacing:.3px;text-wrap:balance}
+h1 span{color:var(--red)}
+.focus{margin:6px 0 0;color:var(--mute);font-size:16px}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:18px 0 14px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:500;
+min-height:44px;border-radius:8px;cursor:pointer;position:relative}
+.tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
+.tab.today::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+.tab:focus-visible,.row input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.quote{margin:0 0 16px;padding:16px 18px;background:var(--card);border-radius:10px}
+.quote p{margin:0;font-family:Oswald,Impact,sans-serif;font-size:22px;line-height:1.2;font-weight:500;text-wrap:balance}
+.quote p.q::before{content:"\201C";color:var(--red)}.quote p.q::after{content:"\201D";color:var(--red)}
+.quote cite{display:block;margin-top:8px;font-style:normal;font-size:13px;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.time{font-size:20px;font-weight:700;white-space:nowrap;line-height:1.3}
+.row b{display:block;font-weight:600;font-size:16px}
+.row small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.row.key b{color:var(--red)}
+.row input{width:26px;height:26px;margin:2px 0 0 9px;accent-color:var(--red);cursor:pointer}
+.row.done b,.row.done small{text-decoration:line-through;opacity:.5}
+h2{font-size:26px;line-height:1.1;margin:34px 0 10px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.num{background:var(--card);border-radius:10px;padding:14px}
+.num strong{font-family:Oswald,sans-serif;font-size:32px;line-height:1;display:block;white-space:nowrap}
+.num span{font-size:13px;color:var(--mute)}
+ol{margin:0;padding-left:22px}ol li{margin:8px 0}
+.min{background:var(--red);color:var(--onred);border-radius:10px;padding:16px;margin-top:16px}
+.min b{font-family:Oswald,sans-serif;font-size:20px;display:block;margin-bottom:4px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+button.reset{margin-top:14px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:500 14px Inter,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Unstoppable <span>Day</span></h1>
+  <p class="focus" id="focus"></p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <blockquote class="quote" id="quote"><p></p><cite></cite></blockquote>
+  <div class="meter"><div class="bar"><i id="fill"></i></div><span id="count"></span></div>
+  <ul id="list"></ul>
+  <button class="reset" id="reset" type="button">Clear today's checks</button>
+
+  <h2>Your numbers</h2>
+  <div class="nums">
+    <div class="num"><strong>146</strong><span>MAF cap, bpm. Up to 151 if 2+ years injury-free</span></div>
+    <div class="num"><strong>157–176</strong><span>Norwegian 4×4 intervals, bpm (85–95% of est. max ~185)</span></div>
+    <div class="num"><strong>5 · 3 · 1</strong><span>Lifts · runs · rest day per week</span></div>
+    <div class="num"><strong>8 hrs</strong><span>Sleep. Tired traders give money back</span></div>
+  </div>
+
+  <h2>Rules</h2>
+  <ol>
+    <li><b>Max loss hit = done for the day.</b> Stopping is the Cleaner move.</li>
+    <li><b>Results, not excuses.</b> The journal is the scoreboard, not your feelings.</li>
+    <li><b>The market's moves aren't your task.</b> Your execution is.</li>
+    <li><b>No yohimbine on run days.</b> It inflates heart rate and skews MAF and 4×4.</li>
+    <li><b>Easy means easy.</b> Walk if you drift over 146. Same route Tue/Thu; log pace.</li>
+    <li><b>Phone away from 5:30.</b> Be as present at home as at the screen.</li>
+  </ol>
+  <div class="min"><b>Never a zero day</b>Bad day or no sleep? Do the minimum: scripture, session 1, and a short version of today's workout.</div>
+
+  <p class="note">Times are Arizona time. On Mar 14, 2027 the East Coast springs forward, so the open moves to 6:30. Shift the morning up an hour.</p>
+</div>
+<script>
+{
+const DAYS=['mon','tue','wed','thu','fri','sat','sun'];
+const NAMES=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const START=new Date(2026,10,30); // Mon Nov 30, 2026 = week 1
+let now=new Date();
+let todayIdx=(now.getDay()+6)%7;
+
+function dateFor(i){const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-todayIdx+i);return d}
+function weekNo(d){return Math.floor((d-START)/864e5/7)+1}
+function psalm(d){const x=Math.round((d-START)/864e5);return ((x%150)+150)%150+1}
+
+const T={
+ mon:{focus:'Upper push · walk day',gym:['Upper — push','Density focus.'],stack:true},
+ tue:{focus:'MAF run + Legs A',gym:['Legs A — quads + abs','Lagging: push it.'],stack:false},
+ wed:{focus:'Upper pull · walk day',gym:['Upper — pull','Back density.'],stack:true},
+ thu:{focus:'MAF run + Legs B',gym:['Legs B — hams, glutes + abs','Lagging: push it.'],stack:false},
+ fri:{focus:'Upper shoulders + arms',gym:['Upper — shoulders + arms','No heavy legs today.'],stack:true}
+};
+
+function weekday(k,d){
+ const t=T[k];
+ return [
+  ['6:00','Proverbs · 1 chapter','Wisdom for the day. Morning sun. Phone off.'],
+  ['6:30','Pre-market prep','Mark levels, check news, write the plan.'],
+  ['7:15','Zone ritual','5 min: rehearse A+ setups and stop rules.'],
+  ['7:30','Session 1','A+ setups only. Max loss = done.',1],
+  ['9:00','Journal','Book of Truths while it’s fresh.'],
+  ['9:30',t.stack?'Morning walk + yohimbine':'MAF run · 30–45 min',t.stack?'Fasted, easy pace. Get sun.':'Under 146 bpm. No yohimbine. Same route, log pace.',t.stack?0:1],
+  ['10:30','Business deep work','One business. Highest-value tasks only.'],
+  ['12:00','Session 2 or business','Only if the afternoon edge is proven.'],
+  ['3:30',t.gym[0],t.gym[1],1],
+  ['5:30','Family + dinner','Cook with Dana, housework. Phone away.'],
+  ['7:00','Wind down','Screens off. Stretch, shower, 20 min of your current book. Set tomorrow’s top three.'],
+  ['9:15','Psalm '+psalm(d),'Read slowly, pray, give the day to God.'],
+  ['9:30','Lights out','8 hours.']
+ ];
+}
+function sat(d){
+ const w=weekNo(d), four=w>=4;
+ return [
+  ['6:00','Proverbs · 1 chapter','Wisdom for the day. Morning sun.'],
+  ['7:00',four?'Norwegian 4×4':'Long MAF run · 45–60 min',four?'10 min easy → 4×4 min at 157–176 bpm, 3 min easy between → 5 min cool-down. No yohimbine.':'Week '+Math.max(w,1)+' of base building. Under 146 bpm. 4×4 unlocks week 4.',1],
+  ['8:30','Abs + mobility','Vacuums, core, hips.'],
+  ['10:00','Family + home','House projects, time with Dana, prep for your son.'],
+  ['9:15','Psalm '+psalm(d),'Read slowly, pray, give the day to God.'],
+  ['9:30','Lights out','8 hours.']
+ ];
+}
+function sun(d){
+ return [
+  ['Morning','Sabbath','Proverbs · 1 chapter, then church or extended scripture.'],
+  ['Day','Rest + family','Walk, sun, no training.'],
+  ['Evening','System Sunday','30–60 min: review Book of Truths, lifts, MAF pace trend. Set next week.',1],
+  ['9:15','Psalm '+psalm(d),'Read slowly, pray, give the week to God.'],
+  ['9:30','Lights out','Ready for Monday.']
+ ];
+}
+// [text, source, exact quote?]
+const QUOTES=[
+ ['When everyone else is done, you’re just getting started.','Tim Grover, Relentless',1],
+ ['Keep Hammering.','Cameron Hanes, Endure',1],
+ ['Coolers need direction. Closers need the spotlight. Cleaners just get it done.','The idea from Relentless',0],
+ ['Nobody cares, work harder.','Cameron Hanes, Endure',1],
+ ['Never satisfied. The win is only the starting point for the next one.','The idea from Relentless',0],
+ ['Lift. Run. Shoot. Repeat.','Cameron Hanes, Endure',1],
+ ['Toughness is built by keeping promises to yourself, especially on the hard days.','The idea from Endure',0]
+];
+const FOCUS={sat:d=>weekNo(d)>=4?'Norwegian 4×4 · no market':'Long MAF run · no market',sun:()=>'Rest, faith, System Sunday'};
+
+let sel=DAYS.indexOf(location.hash.slice(1));if(sel<0)sel=todayIdx;
+const tabs=document.getElementById('tabs'),list=document.getElementById('list');
+
+function key(d){return 'ud-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function load(d){try{return JSON.parse(localStorage.getItem(key(d))||'[]')}catch(e){return[]}}
+function save(d,a){try{localStorage.setItem(key(d),JSON.stringify(a))}catch(e){}}
+
+function render(){
+ const k=DAYS[sel],d=dateFor(sel);
+ const items=k==='sat'?sat(d):k==='sun'?sun(d):weekday(k,d);
+ tabs.innerHTML=NAMES.map((n,i)=>'<button class="tab'+(i===todayIdx?' today':'')+'" role="tab" aria-selected="'+(i===sel)+'" data-i="'+i+'">'+n+'</button>').join('');
+ const label=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+ document.getElementById('focus').textContent=label+' · '+(FOCUS[k]?FOCUS[k](d):T[k].focus);
+ const qt=QUOTES[sel],qe=document.getElementById('quote');
+ qe.querySelector('p').textContent=qt[0];qe.querySelector('p').className=qt[2]?'q':'';
+ qe.querySelector('cite').textContent=(qt[2]?'— ':'')+qt[1];
+ const done=load(d);
+ list.innerHTML=items.map((it,i)=>{const on=done.includes(i);
+  return '<li class="row'+(it[3]?' key':'')+(on?' done':'')+'"><span class="time">'+it[0]+'</span><div><b>'+it[1]+'</b><small>'+it[2]+'</small></div><input type="checkbox" aria-label="Done: '+it[1]+'" data-i="'+i+'"'+(on?' checked':'')+'></li>'}).join('');
+ const n=done.length,tot=items.length;
+ document.getElementById('fill').style.width=(tot?n/tot*100:0)+'%';
+ document.getElementById('count').textContent=n+' / '+tot+' done';
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;sel=+b.dataset.i;history.replaceState(null,'','#'+DAYS[sel]);render()});
+list.addEventListener('change',e=>{const c=e.target;if(!c.dataset.i)return;const d=dateFor(sel);let a=load(d);const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);save(d,a);render()});
+document.getElementById('reset').addEventListener('click',()=>{save(dateFor(sel),[]);render()});
+window.addEventListener('hashchange',()=>{const i=DAYS.indexOf(location.hash.slice(1));if(i>=0){sel=i;render()}});
+// When reopened from the home screen on a new day, jump to today
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;const n=new Date();if(n.toDateString()!==now.toDateString()){now=n;todayIdx=(now.getDay()+6)%7;sel=todayIdx;history.replaceState(null,'',location.pathname);render()}});
+render();
+}
+</script>
+</body>
+</html>
