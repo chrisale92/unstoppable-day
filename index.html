@@ -14,21 +14,21 @@
 <link rel="icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#141416,#f2f2f0);
 --mute:light-dark(#5d5f66,#a3a5ab);--line:light-dark(#e6e6e8,#26282c);
---card:light-dark(#f5f5f6,#17191c);--red:light-dark(#b8121c,#ff3b3b);--onred:#fff}
+--card:light-dark(#f5f5f6,#17191c);--red:light-dark(#a3170f,#f0392e);--onred:#fff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
-h1,h2,.time,.tab{font-family:Oswald,Impact,sans-serif}
-h1{font-size:40px;line-height:1.05;margin:0;letter-spacing:.3px;text-wrap:balance}
-h1 span{color:var(--red)}
-.focus{margin:6px 0 0;color:var(--mute);font-size:16px}
+h1,h2,.time,.tab,.row b,.quote p,.num strong,.min b{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase}
+h1{font-size:clamp(48px,15vw,76px);line-height:.92;margin:0;letter-spacing:.2px;color:var(--red)}
+h1 span{display:block;color:var(--ink)}
+.focus{margin:14px 0 0;padding-top:10px;border-top:2px solid var(--red);color:var(--ink);font-size:16px;font-weight:500}
 .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:18px 0 14px}
-.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:500;
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;letter-spacing:.4px;
 min-height:44px;border-radius:8px;cursor:pointer;position:relative}
 .tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
 .tab.today::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
@@ -37,26 +37,26 @@ min-height:44px;border-radius:8px;cursor:pointer;position:relative}
 .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.quote{margin:0 0 16px;padding:16px 18px;background:var(--card);border-radius:10px}
-.quote p{margin:0;font-family:Oswald,Impact,sans-serif;font-size:22px;line-height:1.2;font-weight:500;text-wrap:balance}
+.quote{margin:0 0 16px;padding:14px 0;border-top:2px solid var(--red);border-bottom:2px solid var(--red)}
+.quote p{margin:0;font-size:28px;line-height:1.08;text-wrap:balance}
 .quote p.q::before{content:"\201C";color:var(--red)}.quote p.q::after{content:"\201D";color:var(--red)}
-.quote cite{display:block;margin-top:8px;font-style:normal;font-size:13px;color:var(--mute)}
+.quote cite{display:block;margin-top:8px;font-style:normal;font-size:13px;font-weight:500;color:var(--mute)}
 ul{list-style:none;margin:0;padding:0}
-.row{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
-.time{font-size:20px;font-weight:700;white-space:nowrap;line-height:1.3}
-.row b{display:block;font-weight:600;font-size:16px}
-.row small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.row{display:grid;grid-template-columns:74px minmax(0,1fr) 44px;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.time{font-size:22px;white-space:nowrap;line-height:1.2;letter-spacing:.3px}
+.row b{display:block;font-size:20px;line-height:1.2;letter-spacing:.3px}
+.row small{display:block;color:var(--ink);opacity:.78;font-size:15px;font-weight:500;line-height:1.4;margin-top:3px}
 .row.key b{color:var(--red)}
 .row input{width:26px;height:26px;margin:2px 0 0 9px;accent-color:var(--red);cursor:pointer}
 .row.done b,.row.done small{text-decoration:line-through;opacity:.5}
-h2{font-size:26px;line-height:1.1;margin:34px 0 10px}
+h2{font-size:32px;line-height:1.05;margin:34px 0 12px;padding-top:10px;border-top:2px solid var(--red);color:var(--red);letter-spacing:.3px}
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .num{background:var(--card);border-radius:10px;padding:14px}
-.num strong{font-family:Oswald,sans-serif;font-size:32px;line-height:1;display:block;white-space:nowrap}
-.num span{font-size:13px;color:var(--mute)}
+.num strong{font-size:36px;line-height:1;display:block;white-space:nowrap;color:var(--red)}
+.num span{display:block;margin-top:6px;font-size:14px;font-weight:500;color:var(--ink);opacity:.78}
 ol{margin:0;padding-left:22px}ol li{margin:8px 0}
 .min{background:var(--red);color:var(--onred);border-radius:10px;padding:16px;margin-top:16px}
-.min b{font-family:Oswald,sans-serif;font-size:20px;display:block;margin-bottom:4px}
+.min b{font-size:26px;line-height:1.05;display:block;margin-bottom:6px}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
 .notes h2{margin-top:26px}
 .notes textarea{display:block;width:100%;min-height:140px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;resize:vertical}
