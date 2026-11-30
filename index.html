@@ -58,6 +58,10 @@ ol{margin:0;padding-left:22px}ol li{margin:8px 0}
 .min{background:var(--red);color:var(--onred);border-radius:10px;padding:16px;margin-top:16px}
 .min b{font-family:Oswald,sans-serif;font-size:20px;display:block;margin-bottom:4px}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
+.notes h2{margin-top:26px}
+.notes textarea{display:block;width:100%;min-height:140px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;resize:vertical}
+.notes textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.notes .saved{margin:6px 0 0;font-size:13px;color:var(--mute)}
 button.reset{margin-top:14px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:500 14px Inter,sans-serif;cursor:pointer}
 </style>
 </head>
@@ -69,6 +73,11 @@ button.reset{margin-top:14px;min-height:44px;padding:0 16px;border:1px solid var
   <blockquote class="quote" id="quote"><p></p><cite></cite></blockquote>
   <div class="meter"><div class="bar"><i id="fill"></i></div><span id="count"></span></div>
   <ul id="list"></ul>
+  <section class="notes">
+    <h2>Notes for the day</h2>
+    <textarea id="notes" rows="6" placeholder="Tasks to add, things to remember, changes to today's plan…" aria-label="Notes for this day"></textarea>
+    <p class="saved" id="saved">Saved on this phone</p>
+  </section>
   <button class="reset" id="reset" type="button">Clear today's checks</button>
 
   <h2>Your numbers</h2>
@@ -169,8 +178,13 @@ function key(d){return 'ud-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(
 function load(d){try{return JSON.parse(localStorage.getItem(key(d))||'[]')}catch(e){return[]}}
 function save(d,a){try{localStorage.setItem(key(d),JSON.stringify(a))}catch(e){}}
 
+function nkey(d){return 'udn-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function loadNote(d){try{return localStorage.getItem(nkey(d))||''}catch(e){return''}}
+function saveNote(d,t){try{if(t)localStorage.setItem(nkey(d),t);else localStorage.removeItem(nkey(d))}catch(e){}}
+
 function render(){
  const k=DAYS[sel],d=dateFor(sel);
+ document.getElementById('notes').value=loadNote(d);
  const items=k==='sat'?sat(d):k==='sun'?sun(d):weekday(k,d);
  tabs.innerHTML=NAMES.map((n,i)=>'<button class="tab'+(i===todayIdx?' today':'')+'" role="tab" aria-selected="'+(i===sel)+'" data-i="'+i+'">'+n+'</button>').join('');
  const label=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
@@ -187,6 +201,12 @@ function render(){
 }
 tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;sel=+b.dataset.i;history.replaceState(null,'','#'+DAYS[sel]);render()});
 list.addEventListener('change',e=>{const c=e.target;if(!c.dataset.i)return;const d=dateFor(sel);let a=load(d);const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);save(d,a);render()});
+let noteTimer;
+document.getElementById('notes').addEventListener('input',e=>{
+ const d=dateFor(sel),v=e.target.value;saveNote(d,v);
+ const s=document.getElementById('saved');s.textContent='Saved on this phone';
+ clearTimeout(noteTimer);
+});
 document.getElementById('reset').addEventListener('click',()=>{save(dateFor(sel),[]);render()});
 window.addEventListener('hashchange',()=>{const i=DAYS.indexOf(location.hash.slice(1));if(i>=0){sel=i;render()}});
 // When reopened from the home screen on a new day, jump to today
