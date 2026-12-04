@@ -187,6 +187,12 @@ summary::after{display:none}
 .row .rb b,.row .rb small{text-transform:uppercase}.row .rb small{letter-spacing:.03em}
 .quote cite,.meter,.sub,#dayLabel{text-transform:uppercase;letter-spacing:.03em}
 .focus{text-transform:uppercase;letter-spacing:.03em}
+.row.done,.task.done{background:#e6e7e3;opacity:1}
+.row.done .rb b,.task.done .tt{color:#9a9fa6;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#9a9fa6}
+.row.done .time,.row.done .ap{color:#a9adb3}
+.row.done::before{opacity:0}
+.row.done .cb input:checked,.task.done .ck::before{background-color:#b4b8b0;border-color:#b4b8b0}
+.row.done{box-shadow:inset 0 0 0 100vmax rgba(230,231,227,.0)}
 </style>
 </head>
 <body>
