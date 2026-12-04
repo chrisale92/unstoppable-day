@@ -22,9 +22,9 @@
    PICTURE: the schedule / task list itself, with one green "next up" row.
    COLOUR and TYPE: white ground, ink black, bright green (fills) + deeper green (text); Anton + Inter.
    LAYOUT: one phone column: mode switch, title, tabs, quote, progress, list. */
-:root{color-scheme:light;--bg:#fff;--ink:#0b0d0c;--mute:#565c58;--line:#e3e7e5;--card:#f3f6f4;
---green:#00ff00;--gt:#008a00;--gi:#006b00;--tint:#e6ffe6;
---tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%230b0d0c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+:root{color-scheme:light;--bg:#fff;--ink:#0b0c0e;--mute:#5d636c;--line:#e1e4dd;--card:#f2f3ef;
+--green:#c6f35a;--gt:#55700f;--gi:#55700f;--tint:#f1fbd0;
+--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%230b0c0e' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -134,8 +134,8 @@ summary::after{content:"";flex:1;height:2px;background:var(--ink)}
 .hrow{padding:6px 0 6px 12px;color:var(--mute);font-size:15px;border-bottom:1px solid var(--line)}
 .mute{color:var(--mute);font-size:14px}
 
-select.chip{-webkit-appearance:none;appearance:none;padding-right:34px;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5l4 4 4-4' fill='none' stroke='%230b0d0c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 13px center/12px no-repeat}
-select.chip.on{border-color:var(--ink);background-color:var(--ink);color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5l4 4 4-4' fill='none' stroke='%2300ff00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+select.chip{-webkit-appearance:none;appearance:none;padding-right:34px;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5l4 4 4-4' fill='none' stroke='%230b0c0e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 13px center/12px no-repeat}
+select.chip.on{border-color:var(--ink);background-color:var(--ink);color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5l4 4 4-4' fill='none' stroke='%23c6f35a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .rrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;align-items:start;padding:8px 0 8px 8px;border-bottom:1px solid var(--line)}
 .score{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
 .score b{font:600 11px Inter,sans-serif;text-align:center;color:var(--mute);text-transform:uppercase}
@@ -151,6 +151,39 @@ select.chip.on{border-color:var(--ink);background-color:var(--ink);color:var(--g
 .sync p{margin:8px 0;font-size:14px;color:var(--mute)}
 .sync a{color:var(--gi);font-weight:700}
 .sync details summary{margin-top:6px}
+
+/* ARCHETYPE PALETTE ON WHITE: black, greys, soft lime. Lime is for fills and highlights; text stays black or deep olive so it reads on white. */
+h1 span{display:inline-block;margin-top:10px;padding:5px 14px 0;background:var(--green);color:var(--ink);line-height:1}
+.focus{color:var(--ink)}
+.quote{background:var(--ink);border:0;padding:20px 18px 18px;margin-bottom:16px}
+.quote p{color:#fff}
+.quote p.q::before,.quote p.q::after{color:var(--green)}
+.quote cite{color:#b4baab}
+.bar{height:12px;background:#fff;border:2px solid var(--ink)}
+.cnt{background:var(--ink);color:var(--green)}
+.sec{margin:24px 0 0;padding:9px 12px 7px;background:var(--card);border-left:6px solid var(--green)}
+.sec::after{display:none}
+.row.key::before{width:5px;background:var(--ink);border:0;border-radius:0}
+.row.next{background:var(--tint)}
+.nx{background:var(--ink);color:var(--green)}
+.nums{gap:10px}
+.num{border:2px solid var(--ink);border-radius:12px;background:#fff}
+.num strong{color:var(--ink)}
+.num:nth-child(4n+1){background:var(--ink)}
+.num:nth-child(4n+1) strong{color:var(--green)}
+.num:nth-child(4n+1) span{color:#c3c8ba}
+.num:nth-child(4n+2){background:var(--green)}
+.num:nth-child(4n+2) span{color:var(--ink)}
+.num:nth-child(4n+3){background:var(--card);border-color:var(--line)}
+.notes textarea{background:var(--card)}
+ol{background:var(--card);border-left:6px solid var(--green);border-radius:0 12px 12px 0;padding:14px 18px 14px 42px}
+.task.pri{background:var(--tint)}
+.task.pri::before{width:5px;background:var(--ink);border:0;border-radius:0}
+summary{background:var(--card);padding:0 12px;margin-top:14px;border-left:6px solid var(--green)}
+summary::after{display:none}
+.sync{background:var(--card);border-top:0;border-left:6px solid var(--green);padding:6px 14px 12px}
+.score i.p{background:var(--tint);border-color:var(--green)}
+.score i.w{background:var(--green);border-color:var(--ink)}
 </style>
 </head>
 <body>
