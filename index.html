@@ -240,6 +240,37 @@ summary::after{display:none}
 .runcard{border:2px solid var(--green);background:var(--tint);border-radius:14px;padding:14px;margin:0 0 12px}
 .runcard h4{margin:0 0 4px;font:400 20px Anton,Impact,sans-serif;text-transform:uppercase}
 .runcard p{margin:0;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.wform{display:flex;gap:8px;margin:0 0 10px}
+.wform input{flex:1;min-width:0;min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font:600 17px Inter,sans-serif;background:#fff;color:var(--ink)}
+.wform input:focus-visible{outline-color:var(--green)}
+.wstat{font:600 14px Inter,sans-serif;margin:12px 0 4px}
+.wchart{display:flex;align-items:flex-end;gap:4px;height:96px;margin:8px 0 4px}
+.wchart div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font:600 9px Inter,sans-serif;color:var(--mute)}
+.wchart i{display:block;width:100%;background:var(--line);border-radius:4px 4px 0 0}
+.wchart .on i{background:var(--green);border:2px solid var(--ink);border-bottom:0}
+.wchart .td i{background:var(--ink)}
+.timer{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,#14161a,#0b0c0e);border:1px solid #23262b;border-radius:16px;padding:10px 12px 12px;margin:12px 0;box-shadow:0 10px 24px rgba(11,12,14,.22)}
+.timer[hidden]{display:none}
+.thead{display:flex;justify-content:space-between;font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7d838c}
+.tdisp{font:400 56px/1.05 Anton,Impact,sans-serif;color:var(--green);text-align:center;letter-spacing:.03em;font-variant-numeric:tabular-nums;transition:color .2s,text-shadow .2s}
+.timer.run .tdisp{text-shadow:0 0 22px rgba(198,243,90,.35)}
+.timer.low .tdisp{color:#fff;animation:tpulse 1s ease-in-out infinite}
+.timer.end .tdisp{color:#fff;animation:tflash .45s steps(2) 6}
+@keyframes tpulse{50%{opacity:.55}}
+@keyframes tflash{50%{opacity:.2}}
+.tprog{height:4px;border-radius:4px;background:#23262b;overflow:hidden;margin:6px 0 10px}
+.tprog i{display:block;height:100%;width:100%;background:var(--green);border-radius:4px;transform-origin:left;transition:width .25s linear}
+.tpre{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:3px;background:#1a1c20;border-radius:12px;margin-bottom:8px}
+.tpre button{min-height:36px;border:0;border-radius:9px;background:transparent;color:#9aa0a8;font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.tpre button:active{transform:scale(.94)}
+.tpre button[aria-pressed=true]{background:var(--green);color:var(--ink)}
+.tctl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.tctl button{min-height:46px;border:0;border-radius:12px;background:#1f2226;color:#e8eae4;font:400 18px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:transform .1s,background .15s,opacity .15s}
+.tctl button:active{transform:scale(.96)}
+.tctl .tstart{background:var(--green);color:var(--ink);box-shadow:0 2px 0 #8fb43a}
+.tctl .tstart:disabled{opacity:.45;box-shadow:none;transform:none}
+.timer button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.timer *{animation:none!important;transition:none!important}}
 .tnote{font-size:13px;color:var(--mute);margin:14px 0 0}
 #v-train .hero .tempo{margin-top:12px;background:var(--green);color:var(--ink);border-radius:8px;padding:9px 10px;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;text-align:center}
 .runcard .rdone{margin-top:12px;width:100%;min-height:46px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:400 18px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;color:var(--ink)}
@@ -302,16 +333,29 @@ summary::after{display:none}
     <div class="tabs" role="tablist" id="ttabs"></div>
     <div class="hero" id="thero"></div>
     <div class="meter"><div class="bar"><i id="tfill"></i></div><span id="tcount"></span></div>
+    <div class="timer" id="ttimer" aria-label="Rest timer">
+      <div class="thead"><span>Rest</span><span id="tlen">1:30</span></div>
+      <div class="tdisp" id="tdisp" role="timer" aria-live="off">1:30</div>
+      <div class="tprog" aria-hidden="true"><i id="tprog"></i></div>
+      <div class="tpre" id="tpre" role="group" aria-label="Timer length"></div>
+      <div class="tctl"><button type="button" id="tgo" class="tstart">Start</button><button type="button" id="tstop">Stop</button><button type="button" id="treset">Reset</button></div>
+    </div>
     <div id="tbody"></div>
 
     <h2>This week</h2>
     <div class="wk7" id="wk7"></div>
     <div class="bars" id="tbars"></div>
 
+    <h2>Body</h2>
+    <div class="wform"><input id="wt" type="number" inputmode="decimal" step="0.1" min="80" max="400" placeholder="Today's weight, lbs" aria-label="Today's weight in pounds"><button class="addbtn" id="wsave" type="button">Log</button></div>
+    <div class="nums" id="wnums"></div>
+    <p class="wstat" id="wstat"></p>
+    <div class="wchart" id="wchart" aria-label="Last 14 days of weight"></div>
+
     <h2>Lagging focus</h2>
     <div class="nums" id="tlag"></div>
 
-    <p class="tnote">12-week protocol: Lower A, Upper A, 4×4, Upper B, Lower B, easy run, rest. Weights and reps you log save on this device and show as "last time" the next week.</p>
+    <p class="tnote">12-week protocol: Lower A, Upper A, 4×4, Upper B, Lower B, easy run, rest. Weights and reps you log sync between devices and show as "last time" the next week.</p>
   </section>
 
   <section id="v-plan" hidden>
@@ -670,18 +714,19 @@ $('clearhist').addEventListener('click',e=>{
 const GF='unstoppable-day.json';
 let sy=obj(lsGet('ud-sync',{}));
 let busy=false,again=false,pushT=null;
-const RX={c:/^ud-\d{4}-\d+-\d+$/,n:/^udn-\d{4}-\d+-\d+$/,t:/^ut-\d{4}-\d{2}-\d{2}$/};
+const RX={c:/^ud-\d{4}-\d+-\d+$/,n:/^udn-\d{4}-\d+-\d+$/,t:/^ut-\d{4}-\d{2}-\d{2}$/,w:/^uw-\d{4}-\d{2}-\d{2}$/};
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 function snapshot(){
- const checks={},notes={},train={};
+ const checks={},notes={},train={},weight={};
  for(let i=0;i<localStorage.length;i++){
   const k=localStorage.key(i);
   if(RX.c.test(k)){const a=lsGet(k,[]);if(Array.isArray(a))checks[k]={a:a,t:meta[k]||0}}
   else if(RX.n.test(k)){notes[k]={v:localStorage.getItem(k)||'',t:meta[k]||0}}
   else if(RX.t.test(k)){train[k]={v:localStorage.getItem(k)||'',t:meta[k]||0}}
+  else if(RX.w.test(k)){weight[k]={v:localStorage.getItem(k)||'',t:meta[k]||0}}
  }
- Object.keys(meta).forEach(k=>{if(RX.n.test(k)&&!notes[k])notes[k]={v:'',t:meta[k]}});
- return{v:1,checks,notes,train,tasks:tasks.slice(),gone:Object.assign({},gone),recs:recs.slice(),recgone:Object.assign({},recgone)};
+ Object.keys(meta).forEach(k=>{if(RX.n.test(k)&&!notes[k])notes[k]={v:'',t:meta[k]};if(RX.w.test(k)&&!weight[k])weight[k]={v:'',t:meta[k]}});
+ return{v:1,checks,notes,train,weight,tasks:tasks.slice(),gone:Object.assign({},gone),recs:recs.slice(),recgone:Object.assign({},recgone)};
 }
 function newer(x,y,f){return !x?y:!y?x:((y[f]||0)>(x[f]||0)?y:x)}
 function mergeMaps(a,b){const o={};new Set([...Object.keys(a||{}),...Object.keys(b||{})]).forEach(k=>{o[k]=newer((a||{})[k],(b||{})[k],'t')});return o}
@@ -698,13 +743,14 @@ function mergeState(L,R){
  const rm={};arr(L.recs).concat(arr(R.recs)).forEach(x=>{if(!x||!x.id)return;const w=newer(rm[x.id],x,'u');rm[x.id]=Object.assign({},w,{made:[(rm[x.id]||{}).made||'',x.made||''].sort().pop()})});
  const recsM=Object.keys(rm).sort().map(k=>rm[k]).filter(x=>!(rg[x.id]>=(x.u||0)));
  const c=new Date();c.setDate(c.getDate()-1);const cs=ymd(c);
- return{v:1,checks:mergeMaps(L.checks,R.checks),notes:mergeMaps(L.notes,R.notes),train:mergeMaps(L.train,R.train),
+ return{v:1,checks:mergeMaps(L.checks,R.checks),notes:mergeMaps(L.notes,R.notes),train:mergeMaps(L.train,R.train),weight:mergeMaps(L.weight,R.weight),
   tasks:mergeList(L.tasks,R.tasks,gn).filter(t=>{if(t.done&&t.done<cs){gn[t.id]=Date.now();return false}return true}),gone:gn,recs:recsM,recgone:rg};
 }
 function applyState(m){
  Object.keys(m.checks).forEach(k=>{if(!RX.c.test(k))return;const s=JSON.stringify(arr(m.checks[k].a));if(localStorage.getItem(k)!==s)localStorage.setItem(k,s);meta[k]=m.checks[k].t||0});
  Object.keys(m.notes).forEach(k=>{if(!RX.n.test(k))return;const v=String(m.notes[k].v||'');if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);meta[k]=m.notes[k].t||0});
  Object.keys(m.train||{}).forEach(k=>{if(!RX.t.test(k))return;const v=String(m.train[k].v||'');if(v&&localStorage.getItem(k)!==v)localStorage.setItem(k,v);meta[k]=m.train[k].t||0});
+ Object.keys(m.weight||{}).forEach(k=>{if(!RX.w.test(k))return;const v=String(m.weight[k].v||'');if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);meta[k]=m.weight[k].t||0});
  lsSet('ud-meta',meta);
  tasks=m.tasks;gone=m.gone;recs=m.recs;recgone=m.recgone;
  lsSet('up-tasks-v1',tasks);lsSet('up-gone',gone);lsSet('up-rec-v1',recs);lsSet('up-recgone',recgone);
@@ -878,6 +924,8 @@ function renderTrain(){
   });
  } else if(t.type==='rest') h+='<div class="min"><b>Recovery is training</b>Walk, get sun, eat well, and be present with family.</div>';
  $('tbody').innerHTML=h;
+ renderWeight();
+ $('ttimer').hidden=t.type==='rest';
  const cur=setsDone(tsel);
  $('tfill').style.width=(cur.tot?cur.dn/cur.tot*100:(st.rd?100:0))+'%';
  $('tcount').textContent=cur.tot?cur.dn+' of '+cur.tot+' sets':(t.type==='run'?(st.rd?'Run done':'Run not done'):'No lifting today');
@@ -892,6 +940,79 @@ function renderTrain(){
  $('tbars').innerHTML=row('Lifts',liftDone,lifts)+row('Runs',runDone,runs)+row('Leg sets',G.legs,23)+row('Abs sets',G.abs,10)+row('Calf sets',G.calf,10);
  $('tlag').innerHTML='<div class="num"><strong>LEGS</strong><span>Quads 10 sets a week, hams + glutes 13</span></div><div class="num"><strong>GLUTES</strong><span>KAS bridge Mon + Fri, hip extension, Romanian deadlift</span></div><div class="num"><strong>ABS</strong><span>Mon + Fri: barbell crunch, then slider</span></div><div class="num"><strong>CALVES</strong><span>3 days a week: Mon, Fri, Sat</span></div>';
 }
+const GOALW=164;
+function wKey(d){return 'uw-'+ymd(d)}
+function wGet(d){const v=parseFloat(localStorage.getItem(wKey(d)));return isFinite(v)&&v>0?v:null}
+function wAvg(from,len){let a=0,n=0;for(let i=from;i<from+len;i++){const d=new Date();d.setDate(d.getDate()-i);const v=wGet(d);if(v){a+=v;n++}}return n?a/n:null}
+function renderWeight(){
+ const t0=new Date(),tv=wGet(t0);
+ if(document.activeElement!==$('wt'))$('wt').value=tv==null?'':tv;
+ const a1=wAvg(0,7),a0=wAvg(7,7);
+ const f=x=>x==null?'—':x.toFixed(1);
+ const wk=a1!=null&&a0!=null?a1-a0:null;
+ $('wnums').innerHTML='<div class="num"><strong>'+f(a1)+'</strong><span>7-day average, lbs</span></div><div class="num"><strong>'+(wk==null?'—':(wk>0?'+':'')+wk.toFixed(1))+'</strong><span>Change vs last week, lbs</span></div><div class="num"><strong>'+(a1==null?'—':Math.max(0,a1-GOALW).toFixed(1))+'</strong><span>Left to '+GOALW+' lb goal (about 9%)</span></div><div class="num"><strong>'+(tv==null?'—':tv.toFixed(1))+'</strong><span>Logged today, lbs</span></div>';
+ let m='Log your weight each morning. The 7-day average is the number to trust.';
+ if(wk!=null){const l=-wk;m=l>1.2?'Dropping fast ('+l.toFixed(1)+' lb a week). Add 100 kcal.':l>=0.5?'On pace: '+l.toFixed(1)+' lb a week. Keep going.':l>=0.3?'A bit slow ('+l.toFixed(1)+' lb a week). Hold two weeks, then cut 100 kcal if it stays here.':l>=-0.2?'Holding steady. If this is two weeks in, cut 100 kcal.':'Trending up ('+(-l).toFixed(1)+' lb a week). Check intake and cut 100 kcal.'}
+ $('wstat').textContent=m;
+ const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({d,v:wGet(d),t:i===0})}
+ const vs=days.map(x=>x.v).filter(Boolean);
+ if(!vs.length){$('wchart').innerHTML='';return}
+ const lo=Math.min(...vs)-1,hi=Math.max(...vs)+1;
+ $('wchart').innerHTML=days.map(x=>'<div class="'+(x.v?'on':'')+(x.t?' td':'')+'">'+(x.v?'<span>'+x.v.toFixed(1)+'</span>':'')+'<i style="height:'+(x.v?(14+(x.v-lo)/(hi-lo)*70):8)+'%"></i></div>').join('');
+}
+function saveWeight(){
+ const raw=$('wt').value.trim(),k=wKey(new Date()),n=parseFloat(raw);
+ if(raw===''){localStorage.removeItem(k)}
+ else if(isFinite(n)&&n>=80&&n<=400){localStorage.setItem(k,String(Math.round(n*10)/10))}
+ else return;
+ touch(k);renderWeight();
+}
+$('wsave').addEventListener('click',saveWeight);
+$('wt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveWeight();$('wt').blur()}});
+/* rest timer: counts down to 0 */
+const TP=[30,60,90,120,150,180];
+let tDur=+lsGet('ud-timer-pre',90)||90,tLeft=tDur*1000,tEnd=0,tInt=null,tAudio=null,tWake=null;
+if(!TP.includes(tDur)){tDur=90;tLeft=90000}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function timerUi(){
+ $('tdisp').textContent=mmss(tLeft);
+ $('tpre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===tDur));
+ $('tgo').textContent=tInt?'Running':(tLeft>0&&tLeft<tDur*1000?'Resume':'Start');
+ $('tgo').disabled=!!tInt;
+ $('tlen').textContent=mmss(tDur*1000);
+ $('tprog').style.width=(tDur?Math.max(0,Math.min(100,tLeft/(tDur*1000)*100)):0)+'%';
+ const T=$('ttimer');T.classList.toggle('run',!!tInt);T.classList.toggle('low',!!tInt&&tLeft>0&&tLeft<=5000);
+}
+function beep(){
+ try{
+  if(!tAudio)return;
+  [0,.28,.56].forEach((o,i)=>{const t=tAudio.currentTime+o,os=tAudio.createOscillator(),g=tAudio.createGain();
+   os.frequency.value=i===2?1175:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+   os.connect(g);g.connect(tAudio.destination);os.start(t);os.stop(t+.25)});
+ }catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}catch(e){}
+}
+function wakeOn(){try{if(navigator.wakeLock&&!tWake)navigator.wakeLock.request('screen').then(l=>{tWake=l;l.addEventListener('release',()=>{tWake=null})}).catch(()=>{})}catch(e){}}
+function wakeOff(){try{tWake&&tWake.release();tWake=null}catch(e){}}
+function tTick(){
+ tLeft=tEnd-Date.now();
+ if(tLeft<=0){tLeft=0;clearInterval(tInt);tInt=null;wakeOff();$('ttimer').classList.add('end');beep()}
+ timerUi();
+}
+function tStart(){
+ if(tInt)return;
+ try{tAudio=tAudio||new (window.AudioContext||window.webkitAudioContext)();tAudio.resume&&tAudio.resume()}catch(e){}
+ $('ttimer').classList.remove('end');
+ if(tLeft<=0)tLeft=tDur*1000;
+ tEnd=Date.now()+tLeft;tInt=setInterval(tTick,200);wakeOn();timerUi();
+}
+function tStop(){if(tInt){clearInterval(tInt);tInt=null;tLeft=Math.max(0,tEnd-Date.now());wakeOff()}timerUi()}
+function tReset(){clearInterval(tInt);tInt=null;wakeOff();tLeft=tDur*1000;$('ttimer').classList.remove('end');timerUi()}
+$('tpre').innerHTML=TP.map(x=>'<button type="button" data-s="'+x+'" aria-pressed="false">'+x+'</button>').join('');
+$('tpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tDur=+b.dataset.s;lsSet('ud-timer-pre',tDur);tReset()});
+$('tgo').addEventListener('click',tStart);$('tstop').addEventListener('click',tStop);$('treset').addEventListener('click',tReset);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tInt)tTick()});
+timerUi();
 $('ttabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tsel=+b.dataset.i;renderTrain()});
 $('tbody').addEventListener('click',e=>{
  const r=e.target.closest('button[data-rd]');
