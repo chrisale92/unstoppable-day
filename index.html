@@ -413,6 +413,15 @@ summary::after{display:none}
 <script>
 {
 const $=id=>document.getElementById(id);
+/* light tap when something gets checked off: Android vibrates, iPhone uses the hidden-switch haptic */
+let hapEl=null;
+function haptic(){
+ try{
+  if(navigator.vibrate&&navigator.vibrate(18))return;
+  if(!hapEl){hapEl=document.createElement('label');hapEl.setAttribute('aria-hidden','true');hapEl.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';hapEl.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(hapEl)}
+  hapEl.click();
+ }catch(e){}
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['mon','tue','wed','thu','fri','sat','sun'];
 const NAMES=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -558,7 +567,7 @@ function renderDay(){
  renderScore(st);
 }
 tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;sel=+b.dataset.i;history.replaceState(null,'','#'+DAYS[sel]);renderDay()});
-list.addEventListener('change',e=>{const c=e.target;if(!c.dataset.i)return;const d=dateFor(sel);let a=load(d);const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);save(d,a);renderDay()});
+list.addEventListener('change',e=>{const c=e.target;if(!c.dataset.i)return;const d=dateFor(sel);let a=load(d);const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);if(c.checked)haptic();save(d,a);renderDay()});
 $('notes').addEventListener('input',e=>saveNote(dateFor(sel),e.target.value));
 $('reset').addEventListener('click',()=>{save(dateFor(sel),[]);renderDay()});
 
@@ -684,7 +693,7 @@ $('rlist').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const li=b.closest('.task');const t=li&&tasks.find(x=>x.id===li.dataset.id);if(!t)return;
   const a=b.dataset.a;let undo=null;
-  if(a==='done'){t.done=today();t.dt=Date.now()}
+  if(a==='done'){t.done=today();t.dt=Date.now();haptic()}
   else if(a==='undo'){t.done=null}
   else if(a==='pri'){t.pri=!t.pri}
   else if(a==='del'){tasks=tasks.filter(x=>x!==t);gone[t.id]=Date.now();undo=()=>{t.u=Date.now();delete gone[t.id];tasks.push(t);saveT()}}
@@ -1016,13 +1025,13 @@ timerUi();
 $('ttabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tsel=+b.dataset.i;renderTrain()});
 $('tbody').addEventListener('click',e=>{
  const r=e.target.closest('button[data-rd]');
- if(r){const st=tload(tsel);st.rd=!st.rd;tsave(tsel,st);renderTrain();return}
+ if(r){const st=tload(tsel);st.rd=!st.rd;if(st.rd)haptic();tsave(tsel,st);renderTrain();return}
  const b=e.target.closest('button[data-f=d]');if(!b)return;
- const st=tload(tsel);st.s=st.s||{};const key=b.dataset.e+'_'+b.dataset.j;const v=st.s[key]||{};v.d=!v.d;st.s[key]=v;tsave(tsel,st);renderTrain();
+ const st=tload(tsel);st.s=st.s||{};const key=b.dataset.e+'_'+b.dataset.j;const v=st.s[key]||{};v.d=!v.d;if(v.d)haptic();st.s[key]=v;tsave(tsel,st);renderTrain();
 });
 $('tbody').addEventListener('change',e=>{
  const el=e.target;
- if(el.dataset.w!==undefined){const st=tload(tsel);st.w=st.w||[];const i=+el.dataset.w;st.w=el.checked?[...new Set([...st.w,i])]:st.w.filter(x=>x!==i);tsave(tsel,st);renderTrain();return}
+ if(el.dataset.w!==undefined){const st=tload(tsel);st.w=st.w||[];const i=+el.dataset.w;st.w=el.checked?[...new Set([...st.w,i])]:st.w.filter(x=>x!==i);if(el.checked)haptic();tsave(tsel,st);renderTrain();return}
  if(el.dataset.f==='w'||el.dataset.f==='r'){const st=tload(tsel);st.s=st.s||{};const key=el.dataset.e+'_'+el.dataset.j;const v=st.s[key]||{};v[el.dataset.f]=el.value;st.s[key]=v;tsave(tsel,st)}
 });
 
