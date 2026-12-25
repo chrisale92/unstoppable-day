@@ -392,6 +392,38 @@ summary::before{border-left-color:var(--ink)}
 .timer.run .tdisp{text-shadow:0 0 22px color-mix(in srgb,var(--accent) 45%,transparent)}
 .tpre button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 .tctl .tstart{background:var(--accent);color:var(--on);box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+
+/* ---- schedule editing + holiday ---- */
+.dtools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.dtools .chip{min-height:40px;font-size:14px}
+.row .iff{display:inline-block;margin-bottom:5px;padding:2px 9px;border:1px solid var(--accent);border-radius:99px;color:var(--gt);font:600 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.edl .row{grid-template-columns:62px minmax(0,1fr)}
+.row.lockd{opacity:.92}
+.rtag{display:block;margin-top:8px;font:600 11px Inter,sans-serif;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.rtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rtools button{min-height:42px;min-width:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
+.rtools button:disabled{opacity:.28;cursor:default}
+.rtools .lk.on{border-color:var(--accent);color:var(--gt)}
+.rtools .dl{color:var(--gt)}
+.rtools .dl.arm{background:var(--accent);border-color:var(--accent);color:var(--on)}
+li.empty{padding:22px 0;color:var(--mute);font-size:15px}
+#sched-ed{margin-top:18px}
+#sched-ed .edhint{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--mute)}
+#sched-ed .addbtn{width:100%}
+#sched-ed .reset{margin-top:14px;width:100%}
+#addf{margin-top:14px;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);display:grid;gap:14px}
+#addf h3{margin:0;font:400 22px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.3px;color:var(--ink)}
+#addf label{display:grid;gap:6px;font:600 12px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+#addf label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink)}
+#addf label.chk input{width:22px;height:22px;accent-color:var(--accent)}
+#addf input[type=text],#addf textarea,#addf select{width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px Inter,sans-serif;text-transform:none;letter-spacing:0}
+#addf input:disabled{opacity:.5}
+#addf textarea{resize:vertical;line-height:1.4}
+#addf input:focus-visible,#addf textarea:focus-visible,#addf select:focus-visible{border-color:var(--accent);outline-color:var(--accent)}
+#addf .lbl{display:block;margin-bottom:2px;font:600 12px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+#addf .chips .chip{min-height:40px;padding:0 13px;font-size:14px}
+#addf .frow{display:flex;gap:10px;align-items:center}
+#addf .frow .addbtn{width:auto;flex:1}
 </style>
 </head>
 <body>
@@ -406,9 +438,26 @@ summary::before{border-left-color:var(--ink)}
   <section id="v-day">
     <p class="focus" id="focus"></p>
     <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="dtools" id="dtools"></div>
     <blockquote class="quote" id="quote"><p></p><cite></cite></blockquote>
     <div class="meter"><div class="bar"><i id="fill"></i></div><span id="count"></span></div>
     <ul id="list"></ul>
+    <div id="sched-ed" hidden>
+      <p class="edhint" id="edhint"></p>
+      <button class="addbtn" id="addopen" type="button">+ Add task</button>
+      <form id="addf" hidden autocomplete="off">
+        <h3 id="addfh">New task</h3>
+        <label>Title<input type="text" id="f-t" maxlength="80" placeholder="What is it?"></label>
+        <label>Description<textarea id="f-d" rows="2" maxlength="240" placeholder="Short note on how to do it"></textarea></label>
+        <label>Time or length<input type="text" id="f-w" maxlength="14"></label>
+        <label>Part of day<select id="f-s"><option value="m">Morning</option><option value="d">Daytime</option><option value="e">Evening</option></select></label>
+        <label>On holidays<select id="f-h"><option value="0">Hide it</option><option value="1">Show it</option><option value="2">Show as “if time fits”</option><option value="3">Holidays only</option></select></label>
+        <label class="chk"><input type="checkbox" id="f-k"> Key block (highlighted)</label>
+        <div id="f-daywrap"><span class="lbl">Add to these days</span><div class="chips" id="f-days"></div></div>
+        <div class="frow"><button type="submit" class="addbtn">Save</button><button type="button" class="chip" id="f-cancel">Cancel</button></div>
+      </form>
+      <button type="button" class="reset" id="schedreset"></button>
+    </div>
     <button class="reset" id="reset" type="button">Clear checks for this day</button>
 
     <h2>Scorecard</h2>
@@ -558,45 +607,87 @@ const T={
  thu:{focus:'Upper B · pull + arms',gym:['Upper B — back, rear delts, arms','Pull-ups, rows, rack pull. 3-1-2 tempo.'],stack:true},
  fri:{focus:'Lower B · hams + glutes',gym:['Lower B — hams, glutes + abs','Lagging: push it. 3-1-2 tempo.'],stack:true}
 };
-// times: "6:00a" / "3:30p" = AM / PM. 4th value 1 = key block.
-function weekday(k,d){
- const t=T[k];
- return [
-  ['6:00a','Proverbs · 1 chapter','Wisdom for the day. Morning sun. Phone off.'],
-  ['6:30a','Pre-market prep','Mark levels, check news, write the plan.'],
-  ['7:15a','Zone ritual','5 min: rehearse A+ setups and stop rules.'],
-  ['7:30a','Session 1','A+ setups only. Max loss = done.',1],
-  ['9:00a','Journal','Book of Truths while it’s fresh.'],
-  t.am?['9:30a',...t.am]:['9:30a','Morning walk + yohimbine','Fasted, easy pace. Get sun.',0],
-  ['10:30a','Business deep work','One business. Highest-value tasks only.'],
-  ['12:00p','Session 2 or business','Only if the afternoon edge is proven.'],
-  ['3:30p',t.gym[0],t.gym[1],t.gym[2]===0?0:1],
-  ['5:30p','Family + dinner','Cook with Dana, housework. Phone away.'],
-  ['7:00p','Wind down','Screens off. Stretch, shower, 20 min of your current book. Set tomorrow’s top three.'],
-  ['9:15p','Psalm '+psalm(d),'Read slowly, pray, give the day to God.'],
-  ['9:30p','Lights out','8 hours.']
+const SN={m:'Morning',d:'Daytime',e:'Evening'};
+// Trading sessions follow the market, Arizona never changes its clocks: 2 hr behind New York in winter, 3 hr in summer.
+const FX={s1:{std:['7:30','to 9 AM'],dst:['6:30','to 8 AM']},s2:{std:['12:00','to 2 PM'],dst:['11:00','to 1 PM']}};
+function usDST(d){
+ const y=d.getFullYear();
+ const nth=(m,n)=>{const f=new Date(y,m,1);return new Date(y,m,1+((7-f.getDay())%7)+7*(n-1))};
+ const x=new Date(y,d.getMonth(),d.getDate());
+ return x>=nth(2,2)&&x<nth(10,1);
+}
+// old checks were saved by position; these map position -> task id
+const LEG={wk:['pro','prep','zone','s1','journal','walk','biz','s2','gym','fam','wind','psalm','lights'],sat:['pro','run','details','fam','psalm','lights'],sun:['sab','rest','sys','psalm','lights']};
+const legOf=k=>k==='sat'?LEG.sat:k==='sun'?LEG.sun:LEG.wk;
+// h = on holidays: 0 hide, 1 show, 2 show as "if time fits", 3 holidays only. w = time or length. l = locked. k = key block.
+function dflt(k){
+ const t=T[k]||{};
+ const I=(id,sec,ti,de,w,o)=>Object.assign({id:id,s:sec,t:ti,d:de,w:w,k:0,l:0,h:0},o||{});
+ const pc=(id,sec,part)=>I(id,sec,'Psycho-Cybernetics · '+part,'Cybernetics Foundation track. Faith, focus, follow-through. 66 days straight.','15 min',{h:1});
+ const walkE=I('walke','e','Evening walk with Dana','About a mile, 15–20 minutes. Easy pace, no phone. Good for sleep and blood flow.','15–20 min',{h:1});
+ const psalmI=(de)=>I('psalm','e','Psalm {psalm}',de,'5 min',{h:1});
+ if(k==='sat')return[
+  I('pro','m','Proverbs · 1 chapter','Wisdom for the day. Morning sun.','10 min',{h:1}),
+  pc('pcam','m','morning'),
+  I('run','m','Easy MAF run','Under 146 bpm. Same route each Saturday, log pace. No yohimbine.','45–60 min',{k:1,h:2}),
+  I('details','m','Details: calves, neck, carries','Standing + seated calf raise, plate neck curl, farmer’s carry. Open the Train tab.','25 min'),
+  I('fam','d','Family + home','House projects, time with Dana, prep for your son.','3 hr',{h:1}),
+  walkE,pc('pcpm','e','evening'),psalmI('Read slowly, pray, give the day to God.'),
+  I('lights','e','Lights out','8 hours.','9:30p',{h:1})
+ ];
+ if(k==='sun')return[
+  I('sab','m','Sabbath','Proverbs · 1 chapter, then church or extended scripture.','2 hr',{h:1}),
+  pc('pcam','m','morning'),
+  I('rest','d','Rest + family','Walk, sun, no training.','All day',{h:1}),
+  I('sys','e','System Sunday','30–60 min: review Book of Truths, lifts, MAF pace trend. Set next week.','30–60 min',{k:1}),
+  walkE,pc('pcpm','e','evening'),psalmI('Read slowly, pray, give the week to God.'),
+  I('lights','e','Lights out','Ready for Monday.','9:30p',{h:1})
+ ];
+ const noLift=t.gym[2]===0;
+ return[
+  I('pro','m','Proverbs · 1 chapter','Wisdom for the day. Morning sun. Phone off.','10 min',{h:1}),
+  pc('pcam','m','morning'),
+  I('prep','m','Pre-market prep','Mark levels, check news, write the plan.','30 min'),
+  I('zone','m','Zone ritual','5 min: rehearse A+ setups and stop rules.','5 min'),
+  I('s1','m','Session 1','A+ setups only. Max loss = done.','',{k:1,l:1,fx:'s1'}),
+  I('journal','m','Journal','Book of Truths while it’s fresh.','15 min'),
+  t.am?I('walk','m',t.am[0],t.am[1],'45 min',{k:1,h:2}):I('walk','m','Morning walk + yohimbine','Fasted, easy pace. Get sun.','30 min'),
+  I('biz','d','Business deep work','One business. Highest-value tasks only.','2 hr'),
+  I('s2','d','Session 2','Same rules. A+ setups only. Max loss = done.','',{k:1,l:1,fx:'s2'}),
+  I('gym','d',t.gym[0],t.gym[1],'75 min',{k:noLift?0:1,h:noLift?0:2}),
+  I('famh','d','Family time','Be fully present. Phone away. Today the family is the work.','2 hr',{k:1,h:3}),
+  I('fam','e','Family + dinner','Cook with Dana, housework. Phone away.','90 min',{h:1}),
+  walkE,
+  I('wind','e','Wind down','Screens off. Stretch, shower, 20 min of your current book. Set tomorrow’s top three.','45 min'),
+  pc('pcpm','e','evening'),psalmI('Read slowly, pray, give the day to God.'),
+  I('lights','e','Lights out','8 hours.','9:30p',{h:1})
  ];
 }
-function sat(d){
- return [
-  ['6:00a','Proverbs · 1 chapter','Wisdom for the day. Morning sun.'],
-  ['7:00a','Easy MAF run · 45–60 min','Under 146 bpm. Same route each Saturday, log pace. No yohimbine.',1],
-  ['8:30a','Details: calves, neck, carries','Standing + seated calf raise, plate neck curl, farmer’s carry. Open the Train tab.'],
-  ['10:00a','Family + home','House projects, time with Dana, prep for your son.'],
-  ['9:15p','Psalm '+psalm(d),'Read slowly, pray, give the day to God.'],
-  ['9:30p','Lights out','8 hours.']
- ];
+const dayKey=d=>DAYS[(d.getDay()+6)%7];
+function sched(k){const a=lsGet('usch-'+k,null);return Array.isArray(a)?a.filter(x=>x&&x.id):dflt(k)}
+function schedSave(k,a){lsSet('usch-'+k,a);touch('usch-'+k)}
+// holidays: major US days switch on by themselves, any day can be flipped by hand
+function holName(d){
+ const m=d.getMonth(),n=d.getDate(),w=d.getDay();
+ if(m===0&&n===1)return 'New Year’s Day';
+ if(m===4&&w===1&&n>24)return 'Memorial Day';
+ if(m===6&&n===4)return 'Independence Day';
+ if(m===8&&w===1&&n<=7)return 'Labor Day';
+ if(m===10&&w===4&&n>=22&&n<=28)return 'Thanksgiving';
+ if(m===11&&n===25)return 'Christmas Day';
+ return '';
 }
-function sun(d){
- return [
-  ['AM','Sabbath','Proverbs · 1 chapter, then church or extended scripture.'],
-  ['DAY','Rest + family','Walk, sun, no training.'],
-  ['EVE','System Sunday','30–60 min: review Book of Truths, lifts, MAF pace trend. Set next week.',1],
-  ['9:15p','Psalm '+psalm(d),'Read slowly, pray, give the week to God.'],
-  ['9:30p','Lights out','Ready for Monday.']
- ];
+const hkey=d=>'uh-'+ymd(d);
+function isHol(d){let o=null;try{o=localStorage.getItem(hkey(d))}catch(e){}return o==='1'?true:o==='0'?false:!!holName(d)}
+function setHol(d,on){const auto=!!holName(d);try{if(on===auto)localStorage.removeItem(hkey(d));else localStorage.setItem(hkey(d),on?'1':'0')}catch(e){}touch(hkey(d))}
+function itemsFor(d){const hol=isHol(d);return sched(dayKey(d)).filter(x=>hol?(+x.h||0)>=1:(+x.h||0)!==3)}
+function tmParts(it,d){
+ if(it.fx&&FX[it.fx])return FX[it.fx][usDST(d)?'dst':'std'];
+ const w=String(it.w||'').trim();let m;
+ if(m=w.match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])m?$/i))return[m[1]+(m[2]?':'+m[2]:''),m[3].toLowerCase()==='a'?'AM':'PM'];
+ if(m=w.match(/^(\d+(?:\s*[–-]\s*\d+)?)\s*(min|mins|minutes|hr|hrs|hour|hours|h)\b/i))return[m[1].replace(/\s/g,''),/^m/i.test(m[2])?'MIN':'HR'];
+ const p=w.split(/\s+/);return[p[0]||'',p.slice(1).join(' ')];
 }
-const SECT={wk:[[0,'Morning'],[6,'Daytime'],[9,'Evening']],sat:[[0,'Morning'],[3,'Daytime'],[4,'Evening']],sun:[[0,'Morning'],[1,'Daytime'],[2,'Evening']]};
 const QUOTES=[
  ['When everyone else is done, you’re just getting started.','Tim Grover, Relentless',1],
  ['Keep Hammering.','Cameron Hanes, Endure',1],
@@ -616,7 +707,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let meta=lsGet('ud-meta',{});if(!meta||typeof meta!=='object'||Array.isArray(meta))meta={};
 function touch(k){meta[k]=Date.now();lsSet('ud-meta',meta);schedulePush()}
 function key(d){return 'ud-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function load(d){const a=lsGet(key(d),[]);return Array.isArray(a)?a:[]}
+function load(d){const a=lsGet(key(d),[]);if(!Array.isArray(a))return[];const L=legOf(dayKey(d));return a.map(x=>typeof x==='number'?L[x]:x).filter(Boolean)}
 function save(d,a){lsSet(key(d),a);touch(key(d))}
 function nkey(d){return 'udn-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function loadNote(d){try{return localStorage.getItem(nkey(d))||''}catch(e){return''}}
@@ -624,8 +715,7 @@ function saveNote(d,t){try{if(t)localStorage.setItem(nkey(d),t);else localStorag
 
 /* ---------- SCORECARD ---------- */
 const WIN=0.7;
-function itemsFor(d){const k=DAYS[(d.getDay()+6)%7];return k==='sat'?sat(d):k==='sun'?sun(d):weekday(k,d)}
-function dayScore(d){const tot=itemsFor(d).length;const n=load(d).filter(i=>i<tot).length;return{n,tot,p:tot?n/tot:0}}
+function dayScore(d){const its=itemsFor(d),dn=load(d);const tot=its.length,n=its.filter(x=>dn.includes(x.id)).length;return{n,tot,p:tot?n/tot:0}}
 function stats(){
  const td=new Date();td.setHours(0,0,0,0);
  let run=0,best=0;
@@ -654,35 +744,119 @@ function renderScore(st){
  const g=$('scoregrid');g.innerHTML=h;g.setAttribute('aria-label','Last four weeks: '+wins+' win days');
 }
 
+let editing=false,delArm='',rstArm=false,fid='';
+const fdays=new Set();
+function rtools(it,i,n){
+ const id=esc(it.id),lk=+it.l===1;
+ const hl=['Hidden on holidays','Shown on holidays','Holidays: if time fits','Holidays only'][+it.h||0];
+ let h='<span class="rtag">'+hl+(it.fx?' · switches with daylight saving':'')+'</span><div class="rtools">';
+ if(!lk)h+='<button type="button" data-a="up" data-id="'+id+'" aria-label="Move up"'+(i===0?' disabled':'')+'>&#9650;</button><button type="button" data-a="dn" data-id="'+id+'" aria-label="Move down"'+(i===n-1?' disabled':'')+'>&#9660;</button>';
+ h+='<button type="button" class="lk'+(lk?' on':'')+'" data-a="lock" data-id="'+id+'" aria-pressed="'+lk+'">'+(lk?'Locked · tap to unlock':'Lock')+'</button>';
+ if(!lk)h+='<button type="button" data-a="edit1" data-id="'+id+'">Edit</button><button type="button" class="dl'+(delArm===it.id?' arm':'')+'" data-a="del" data-id="'+id+'">'+(delArm===it.id?'Tap again to delete':'Delete')+'</button>';
+ return h+'</div>';
+}
 function renderDay(){
  const k=DAYS[sel],d=dateFor(sel);
  $('notes').value=loadNote(d);
- const items=k==='sat'?sat(d):k==='sun'?sun(d):weekday(k,d);
- const sects=SECT[k==='sat'?'sat':k==='sun'?'sun':'wk'];
+ const hol=isHol(d),hn=holName(d);
+ const items=editing?sched(k):itemsFor(d);
  tabs.innerHTML=NAMES.map((n,i)=>'<button class="tab'+(i===todayIdx?' today':'')+'" role="tab" aria-selected="'+(i===sel)+'" data-i="'+i+'">'+n+'</button>').join('');
  const label=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
- $('focus').textContent=label+' · '+(FOCUS[k]?FOCUS[k](d):T[k].focus);
+ $('focus').textContent=label+' · '+(hol?(hn?hn+' · ':'Holiday · ')+'basics only':(FOCUS[k]?FOCUS[k](d):T[k].focus));
  const qt=QUOTES[sel],qe=$('quote');
  qe.querySelector('p').textContent=qt[0];qe.querySelector('p').className=qt[2]?'q':'';
  qe.querySelector('cite').textContent=(qt[2]?'— ':'')+qt[1];
+ $('dtools').innerHTML='<button type="button" class="chip" data-a="hol" aria-pressed="'+hol+'">'+(hol?'Holiday on'+(hn?' · '+esc(hn):''):'Mark as holiday')+'</button><button type="button" class="chip" data-a="edit" aria-pressed="'+editing+'">'+(editing?'Done editing':'Edit schedule')+'</button>';
+ $('sched-ed').hidden=!editing;
+ $('edhint').textContent='Changes apply to every '+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][sel]+'. Lock a task to protect it. Trading sessions follow daylight saving on their own.';
+ $('schedreset').textContent=rstArm?'Tap again to restore the original':'Restore original schedule for this weekday';
+ list.className=editing?'edl':'';
  const done=load(d);
- const next=sel===todayIdx?items.findIndex((_,i)=>!done.includes(i)):-1;
- let h='';
+ const next=(!editing&&sel===todayIdx)?items.findIndex(x=>!done.includes(x.id)):-1;
+ let h='',ps='';
  items.forEach((it,i)=>{
-  const s=sects.find(x=>x[0]===i);if(s)h+='<li class="sec" role="presentation">'+s[1]+'</li>';
-  const on=done.includes(i),t=it[0],isT=/^\d/.test(t);
-  const tm=isT?t.slice(0,-1):t,ap=isT?(t.slice(-1)==='a'?'AM':'PM'):'';
-  h+='<li class="row'+(it[3]?' key':'')+(on?' done':'')+(i===next?' next':'')+'"><div class="tm"><span class="time">'+tm+'</span>'+(ap?'<span class="ap">'+ap+'</span>':'')+'</div><div class="rb">'+(i===next?'<span class="nx">Next up</span>':'')+'<b>'+it[1]+'</b><small>'+it[2]+'</small></div><label class="cb"><input type="checkbox" aria-label="Done: '+it[1]+'" data-i="'+i+'"'+(on?' checked':'')+'></label></li>';
+  if(it.s!==ps){h+='<li class="sec" role="presentation">'+(SN[it.s]||'Other')+'</li>';ps=it.s}
+  const on=!editing&&done.includes(it.id),tp=tmParts(it,d);
+  const title=esc(it.t).replace('{psalm}',psalm(d));
+  h+='<li class="row'+(+it.k?' key':'')+(on?' done':'')+(i===next?' next':'')+(editing&&+it.l===1?' lockd':'')+'"><div class="tm"><span class="time">'+esc(tp[0])+'</span>'+(tp[1]?'<span class="ap">'+esc(tp[1])+'</span>':'')+'</div><div class="rb">'
+   +(i===next?'<span class="nx">Next up</span>':'')+(!editing&&hol&&+it.h===2?'<span class="iff">If time fits</span>':'')
+   +'<b>'+title+'</b><small>'+esc(it.d||'')+'</small>'+(editing?rtools(it,i,items.length):'')+'</div>'
+   +(editing?'':'<label class="cb"><input type="checkbox" aria-label="Done: '+title+'" data-id="'+esc(it.id)+'"'+(on?' checked':'')+'></label>')+'</li>';
  });
+ if(!items.length)h='<li class="empty">Nothing on this list. Tap Edit schedule to add tasks.</li>';
  list.innerHTML=h;
- const n=done.length,tot=items.length;
- $('fill').style.width=(tot?n/tot*100:0)+'%';
+ const n=items.filter(x=>done.includes(x.id)).length,tot=editing?itemsFor(d).length:items.length;
+ const nn=editing?itemsFor(d).filter(x=>done.includes(x.id)).length:n;
+ $('fill').style.width=(tot?nn/tot*100:0)+'%';
  const st=stats();
- $('count').textContent=n+' of '+tot+' done'+(st.streak>1?' · '+st.streak+' day streak':'');
+ $('count').textContent=nn+' of '+tot+' done'+(st.streak>1?' · '+st.streak+' day streak':'');
  renderScore(st);
 }
-tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;sel=+b.dataset.i;history.replaceState(null,'','#'+DAYS[sel]);renderDay()});
-list.addEventListener('change',e=>{const c=e.target;if(!c.dataset.i)return;const d=dateFor(sel);let a=load(d);const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);if(c.checked)haptic();save(d,a);renderDay()});
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;sel=+b.dataset.i;history.replaceState(null,'','#'+DAYS[sel]);delArm='';rstArm=false;closeForm();renderDay()});
+list.addEventListener('change',e=>{const c=e.target;if(!c.dataset.id)return;const d=dateFor(sel);let a=load(d);const id=c.dataset.id;a=c.checked?[...new Set([...a,id])]:a.filter(x=>x!==id);if(c.checked)haptic();save(d,a);renderDay()});
+list.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const a=b.dataset.a,id=b.dataset.id,k=DAYS[sel];
+ const s=sched(k).map(x=>Object.assign({},x));const i=s.findIndex(x=>x.id===id);if(i<0)return;
+ if(a==='lock'){s[i].l=+s[i].l===1?0:1;delArm=''}
+ else if(+s[i].l===1)return;
+ else if(a==='up'||a==='dn'){const j=a==='up'?i-1:i+1;if(j<0||j>=s.length)return;const m=s[i],o=s[j];m.s=o.s;s[i]=o;s[j]=m;delArm=''}
+ else if(a==='del'){
+  if(delArm!==id){delArm=id;renderDay();setTimeout(()=>{if(delArm===id){delArm='';renderDay()}},3500);return}
+  s.splice(i,1);delArm='';
+ }
+ else if(a==='edit1'){openForm(s[i]);return}
+ else return;
+ schedSave(k,s);renderDay();
+});
+$('dtools').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ if(b.dataset.a==='hol'){const d=dateFor(sel);setHol(d,!isHol(d))}
+ else{editing=!editing;delArm='';rstArm=false;closeForm()}
+ renderDay();
+});
+$('schedreset').addEventListener('click',()=>{
+ const k=DAYS[sel];
+ if(!rstArm){rstArm=true;renderDay();setTimeout(()=>{if(rstArm){rstArm=false;renderDay()}},3500);return}
+ rstArm=false;try{localStorage.removeItem('usch-'+k)}catch(e){}touch('usch-'+k);closeForm();renderDay();
+});
+function chipsDraw(){$('f-days').innerHTML=NAMES.map((n,i)=>'<button type="button" class="chip" data-d="'+DAYS[i]+'" aria-pressed="'+fdays.has(DAYS[i])+'">'+n+'</button>').join('')}
+$('f-days').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const x=b.dataset.d;fdays.has(x)?fdays.delete(x):fdays.add(x);chipsDraw()});
+function openForm(it){
+ fid=it?it.id:'';
+ $('addf').hidden=false;$('addopen').hidden=true;
+ $('addfh').textContent=it?'Edit task':'New task';
+ $('f-t').value=it?it.t:'';$('f-d').value=it?(it.d||''):'';
+ $('f-w').value=it&&!it.fx?(it.w||''):'';$('f-w').disabled=!!(it&&it.fx);
+ $('f-w').placeholder=it&&it.fx?'Set by daylight saving':'20 min  ·  45–60 min  ·  6:30a';
+ $('f-s').value=it?it.s:'m';$('f-h').value=String(it?(+it.h||0):0);$('f-k').checked=it?!!+it.k:false;
+ $('f-daywrap').hidden=!!it;
+ fdays.clear();fdays.add(DAYS[sel]);chipsDraw();
+ $('f-t').focus();$('addf').scrollIntoView({block:'center',behavior:'smooth'});
+}
+function closeForm(){fid='';$('addf').hidden=true;$('addopen').hidden=false}
+$('addopen').addEventListener('click',()=>openForm(null));
+$('f-cancel').addEventListener('click',closeForm);
+$('addf').addEventListener('submit',e=>{
+ e.preventDefault();
+ const t=$('f-t').value.trim();if(!t){$('f-t').focus();return}
+ const o={t:t,d:$('f-d').value.trim(),s:$('f-s').value,h:+$('f-h').value,k:$('f-k').checked?1:0};
+ if(fid){
+  const k=DAYS[sel],s=sched(k).map(x=>Object.assign({},x)),i=s.findIndex(x=>x.id===fid);
+  if(i>=0&&!+s[i].l){if(!s[i].fx)o.w=$('f-w').value.trim();Object.assign(s[i],o);schedSave(k,s)}
+ }else{
+  o.w=$('f-w').value.trim();
+  const id='c'+uid(),days=fdays.size?[...fdays]:[DAYS[sel]];
+  days.forEach(dk=>{
+   const s=sched(dk).map(x=>Object.assign({},x));const it=Object.assign({id:id,l:0},o);
+   let at=-1;s.forEach((x,i)=>{if(x.s===o.s)at=i});
+   const pi=s.findIndex(x=>x.id==='psalm'&&x.s===o.s);
+   if(pi>=0)s.splice(pi,0,it);else if(at<0)s.push(it);else s.splice(at+1,0,it);
+   schedSave(dk,s);
+  });
+ }
+ closeForm();renderDay();
+});
 $('notes').addEventListener('input',e=>saveNote(dateFor(sel),e.target.value));
 $('reset').addEventListener('click',()=>{save(dateFor(sel),[]);renderDay()});
 
@@ -838,19 +1012,21 @@ $('clearhist').addEventListener('click',e=>{
 const GF='unstoppable-day.json';
 let sy=obj(lsGet('ud-sync',{}));
 let busy=false,again=false,pushT=null;
-const RX={c:/^ud-\d{4}-\d+-\d+$/,n:/^udn-\d{4}-\d+-\d+$/,t:/^ut-\d{4}-\d{2}-\d{2}$/,w:/^uw-\d{4}-\d{2}-\d{2}$/};
+const RX={c:/^ud-\d{4}-\d+-\d+$/,n:/^udn-\d{4}-\d+-\d+$/,t:/^ut-\d{4}-\d{2}-\d{2}$/,w:/^uw-\d{4}-\d{2}-\d{2}$/,s:/^usch-(mon|tue|wed|thu|fri|sat|sun)$/,h:/^uh-\d{4}-\d{2}-\d{2}$/};
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 function snapshot(){
- const checks={},notes={},train={},weight={};
+ const checks={},notes={},train={},weight={},sch={},hol={};
  for(let i=0;i<localStorage.length;i++){
   const k=localStorage.key(i);
   if(RX.c.test(k)){const a=lsGet(k,[]);if(Array.isArray(a))checks[k]={a:a,t:meta[k]||0}}
   else if(RX.n.test(k)){notes[k]={v:localStorage.getItem(k)||'',t:meta[k]||0}}
   else if(RX.t.test(k)){train[k]={v:localStorage.getItem(k)||'',t:meta[k]||0}}
   else if(RX.w.test(k)){weight[k]={v:localStorage.getItem(k)||'',t:meta[k]||0}}
+  else if(RX.s.test(k)){sch[k]={v:localStorage.getItem(k)||'',t:meta[k]||0}}
+  else if(RX.h.test(k)){hol[k]={v:localStorage.getItem(k)||'',t:meta[k]||0}}
  }
- Object.keys(meta).forEach(k=>{if(RX.n.test(k)&&!notes[k])notes[k]={v:'',t:meta[k]};if(RX.w.test(k)&&!weight[k])weight[k]={v:'',t:meta[k]}});
- return{v:1,checks,notes,train,weight,tasks:tasks.slice(),gone:Object.assign({},gone),recs:recs.slice(),recgone:Object.assign({},recgone)};
+ Object.keys(meta).forEach(k=>{if(RX.n.test(k)&&!notes[k])notes[k]={v:'',t:meta[k]};if(RX.w.test(k)&&!weight[k])weight[k]={v:'',t:meta[k]};if(RX.s.test(k)&&!sch[k])sch[k]={v:'',t:meta[k]};if(RX.h.test(k)&&!hol[k])hol[k]={v:'',t:meta[k]}});
+ return{v:1,checks,notes,train,weight,sch,hol,tasks:tasks.slice(),gone:Object.assign({},gone),recs:recs.slice(),recgone:Object.assign({},recgone)};
 }
 function newer(x,y,f){return !x?y:!y?x:((y[f]||0)>(x[f]||0)?y:x)}
 function mergeMaps(a,b){const o={};new Set([...Object.keys(a||{}),...Object.keys(b||{})]).forEach(k=>{o[k]=newer((a||{})[k],(b||{})[k],'t')});return o}
@@ -867,7 +1043,7 @@ function mergeState(L,R){
  const rm={};arr(L.recs).concat(arr(R.recs)).forEach(x=>{if(!x||!x.id)return;const w=newer(rm[x.id],x,'u');rm[x.id]=Object.assign({},w,{made:[(rm[x.id]||{}).made||'',x.made||''].sort().pop()})});
  const recsM=Object.keys(rm).sort().map(k=>rm[k]).filter(x=>!(rg[x.id]>=(x.u||0)));
  const c=new Date();c.setDate(c.getDate()-1);const cs=ymd(c);
- return{v:1,checks:mergeMaps(L.checks,R.checks),notes:mergeMaps(L.notes,R.notes),train:mergeMaps(L.train,R.train),weight:mergeMaps(L.weight,R.weight),
+ return{v:1,checks:mergeMaps(L.checks,R.checks),notes:mergeMaps(L.notes,R.notes),train:mergeMaps(L.train,R.train),weight:mergeMaps(L.weight,R.weight),sch:mergeMaps(L.sch,R.sch),hol:mergeMaps(L.hol,R.hol),
   tasks:mergeList(L.tasks,R.tasks,gn).filter(t=>{if(t.done&&t.done<cs){gn[t.id]=Date.now();return false}return true}),gone:gn,recs:recsM,recgone:rg};
 }
 function applyState(m){
@@ -875,6 +1051,8 @@ function applyState(m){
  Object.keys(m.notes).forEach(k=>{if(!RX.n.test(k))return;const v=String(m.notes[k].v||'');if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);meta[k]=m.notes[k].t||0});
  Object.keys(m.train||{}).forEach(k=>{if(!RX.t.test(k))return;const v=String(m.train[k].v||'');if(v&&localStorage.getItem(k)!==v)localStorage.setItem(k,v);meta[k]=m.train[k].t||0});
  Object.keys(m.weight||{}).forEach(k=>{if(!RX.w.test(k))return;const v=String(m.weight[k].v||'');if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);meta[k]=m.weight[k].t||0});
+ Object.keys(m.sch||{}).forEach(k=>{if(!RX.s.test(k))return;const v=String(m.sch[k].v||'');if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);meta[k]=m.sch[k].t||0});
+ Object.keys(m.hol||{}).forEach(k=>{if(!RX.h.test(k))return;const v=String(m.hol[k].v||'');if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);meta[k]=m.hol[k].t||0});
  lsSet('ud-meta',meta);
  tasks=m.tasks;gone=m.gone;recs=m.recs;recgone=m.recgone;
  lsSet('up-tasks-v1',tasks);lsSet('up-gone',gone);lsSet('up-rec-v1',recs);lsSet('up-recgone',recgone);
